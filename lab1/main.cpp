@@ -54,7 +54,7 @@ private:
         }
     }
 
-    void remove(const T& value)
+    void remove(const T& value) //можно сделать через swap, чтобы сложность не была О^2
     {
         for (size_t i = 0; i < size; ++i)
         {
@@ -99,16 +99,20 @@ public:
         std::random_device r;
         std::default_random_engine generator(r());
 
-        for (size_t i = 0; i < count; ++i)
+        if constexpr (std::is_integral_v<T>) //for в if, а не наоборот, иначе мы каждый раз проверяем на тип данных
         {
-            if constexpr (std::is_integral_v<T>)
+            for (size_t i = 0; i < count; ++i)
             {
-                std::uniform_int_distribution<T> distribution(min,max);
+                std::uniform_int_distribution<T> distribution(min, max);
                 add(distribution(generator));
             }
-            else if constexpr (std::is_floating_point_v<T>)
+        }
+
+        else if constexpr (std::is_floating_point_v<T>)
+        {
+            for (size_t i = 0; i < count; ++i)
             {
-                std::uniform_real_distribution<T> distribution(min,max);
+                std::uniform_real_distribution<T> distribution(min, max);
                 add(distribution(generator));
             }
         }
@@ -116,7 +120,7 @@ public:
 
     Set(size_t count, size_t min, size_t max): data(nullptr), size(0), capacity(0)
     {
-        if (min > max)
+        if ((min > max) || (min == max))
         {
             throw std::invalid_argument("min is greater than max");
         }
@@ -140,7 +144,7 @@ public:
 
     Set(size_t count, const std::pair<int,int>& value_int, const std::pair<double, double>& value_double): data(nullptr), size(0), capacity(0)
     {
-        if ((value_int.first > value_int.second) || (value_double.first > value_double.second))
+        if ((value_int.first > value_int.second) || (value_int.first == value_int.second) || (value_double.first > value_double.second) || (value_double.first == value_double.second))
         {
             throw std::invalid_argument("min is greater than max");
         }
